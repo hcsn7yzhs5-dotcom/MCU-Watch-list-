@@ -10,4 +10,4 @@ To publish on GitHub Pages:
 5. Save.
 
 Your site will appear at:
-https://YOUR-USERNAME.github.io/mcu-tracker/
+https://hcsn7yzhs5-dotcom.github.io/mcu-tracker/
