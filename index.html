@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCU Watch Tracker</title>
+<style>
+body{font-family:Arial,sans-serif;background:#111;color:#fff;margin:0;padding:0}
+header{background:#c1121f;padding:24px;text-align:center}
+main{max-width:900px;margin:auto;padding:20px}
+.progress{background:#333;border-radius:999px;overflow:hidden;height:24px;margin:12px 0}
+.progress-bar{height:100%;width:0;background:#e63946;transition:width .3s}
+.card{background:#1b1b1b;border-radius:12px;padding:14px;margin:10px 0;display:flex;align-items:center;gap:12px}
+.card input{transform:scale(1.3)}
+.card.watched .title{text-decoration:line-through;color:#999}
+.badge{margin-left:auto;background:#333;padding:4px 8px;border-radius:999px;font-size:12px}
+button{background:#e63946;color:#fff;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;margin-top:16px}
+small{color:#bbb}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 MCU Watch Tracker</h1>
+  <p>Prepare for Avengers: Doomsday</p>
+</header>
+<main>
+  <h2 id="stats">0 / 36 watched</h2>
+  <div class="progress"><div id="bar" class="progress-bar"></div></div>
+  <div id="list"></div>
+  <button id="reset">Reset progress</button>
+  <p><small>Your progress is saved automatically in this browser.</small></p>
+</main>
+<script>
+const movies = [
+  ["Iron Man","Essential"],["The Incredible Hulk","Optional"],["Iron Man 2","Recommended"],
+  ["Thor","Essential"],["Captain America: The First Avenger","Essential"],["The Avengers","Essential"],
+  ["Iron Man 3","Recommended"],["Thor: The Dark World","Recommended"],["Captain America: The Winter Soldier","Essential"],
+  ["Guardians of the Galaxy","Essential"],["Avengers: Age of Ultron","Essential"],["Ant-Man","Recommended"],
+  ["Captain America: Civil War","Essential"],["Doctor Strange","Essential"],["Guardians of the Galaxy Vol. 2","Recommended"],
+  ["Spider-Man: Homecoming","Recommended"],["Thor: Ragnarok","Essential"],["Black Panther","Essential"],
+  ["Avengers: Infinity War","Essential"],["Ant-Man and the Wasp","Recommended"],["Captain Marvel","Recommended"],
+  ["Avengers: Endgame","Essential"],["Black Widow","Recommended"],["Shang-Chi and the Legend of the Ten Rings","Essential"],
+  ["Eternals","Recommended"],["Spider-Man: No Way Home","Essential"],["Doctor Strange in the Multiverse of Madness","Essential"],
+  ["Thor: Love and Thunder","Recommended"],["Black Panther: Wakanda Forever","Essential"],
+  ["Ant-Man and the Wasp: Quantumania","Essential"],["Guardians of the Galaxy Vol. 3","Essential"],
+  ["The Marvels","Recommended"],["Deadpool & Wolverine","Essential"],
+  ["Captain America: Brave New World","Essential"],["Thunderbolts*","Essential"],
+  ["The Fantastic Four: First Steps","Essential"]
+];
+
+const list = document.getElementById('list');
+
+movies.forEach(([title,priority],i)=>{
+  const checked = localStorage.getItem('mcu_'+i)==='1';
+  const div = document.createElement('label');
+  div.className = 'card'+(checked?' watched':'');
+  div.innerHTML = `<input type="checkbox" ${checked?'checked':''}><span class="title">${title}</span><span class="badge">${priority}</span>`;
+  const box = div.querySelector('input');
+  box.addEventListener('change',()=>{
+    localStorage.setItem('mcu_'+i, box.checked ? '1':'0');
+    div.classList.toggle('watched', box.checked);
+    update();
+  });
+  list.appendChild(div);
+});
+
+function update(){
+  let watched=0;
+  movies.forEach((_,i)=>{ if(localStorage.getItem('mcu_'+i)==='1') watched++; });
+  const total = movies.length;
+  const pct = Math.round(watched/total*100);
+  document.getElementById('stats').textContent = `${watched} / ${total} watched (${pct}%)`;
+  document.getElementById('bar').style.width = pct + '%';
+}
+update();
+
+document.getElementById('reset').addEventListener('click',()=>{
+  if(confirm('Reset all progress?')){
+    movies.forEach((_,i)=>localStorage.removeItem('mcu_'+i));
+    location.reload();
+  }
+});
+</script>
+</body>
+</html>
